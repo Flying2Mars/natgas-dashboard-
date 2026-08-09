@@ -3,7 +3,7 @@ import pandas as pd
 import requests
 import plotly.express as px
 import plotly.graph_objects as go
-from datetime import datetime, timedelta
+from datetime import datetime
 import os
 
 # -------------------------------------------------
@@ -22,11 +22,21 @@ st.set_page_config(
 st.sidebar.title("⚙️ Settings")
 st.sidebar.markdown("Get a free key at [eia.gov/opendata](https://www.eia.gov/opendata/register.php)")
 
+# Prefer Streamlit secrets, then environment variable, then manual input
+api_key = ""
+try:
+    api_key = st.secrets.get("EIA_API_KEY", "")
+except Exception:
+    pass
+
+if not api_key:
+    api_key = os.getenv("EIA_API_KEY", "")
+
 api_key = st.sidebar.text_input(
     "EIA API Key",
-    value=os.getenv("EIA_API_KEY", ""),
+    value=api_key,
     type="password",
-    help="Paste your free EIA API key here (or set EIA_API_KEY env var)"
+    help="Paste your free EIA API key here (or set it in Streamlit Secrets)"
 )
 
 lookback_weeks = st.sidebar.slider("Storage history (weeks)", 52, 260, 156)
@@ -171,7 +181,7 @@ st.title("🔥 Natural Gas Fundamentals Dashboard")
 st.caption("Version 1 – Storage + Power Burn + Simple Signal | Data: EIA")
 
 if not api_key:
-    st.warning("Please enter your free EIA API key in the sidebar to load live data.")
+    st.warning("Please enter your free EIA API key in the sidebar (or set EIA_API_KEY in Streamlit Secrets) to load live data.")
     st.stop()
 
 # Fetch data
